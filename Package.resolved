@@ -1,6 +1,15 @@
 {
-  "originHash" : "67b6cb7fec3ae18089fbd0957a6f74cd9ae57852f12039b74958082822ae0e1e",
+  "originHash" : "5c1c331b75cf2371036fa5a8dd750eb241ab110ee71ee2c26f4eaf3bd35aacdd",
   "pins" : [
+    {
+      "identity" : "app-store-server-library-swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/app-store-server-library-swift.git",
+      "state" : {
+        "revision" : "ac7d41d3ef564265d6e8028357a7f4e5812f54da",
+        "version" : "6.0.0"
+      }
+    },
     {
       "identity" : "async-http-client",
       "kind" : "remoteSourceControl",

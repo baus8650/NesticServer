@@ -231,6 +231,7 @@ func authRoutes(_ app: Application) throws {
             try? await user.delete(on: req.db)
             throw error
         }
+        await AdminSignupPush.notify(req, user: user)
         return RegisterResponse(requiresEmailVerification: true)
     }
 
@@ -286,6 +287,7 @@ func authRoutes(_ app: Application) throws {
         catch let error as any DatabaseError where error.isConstraintFailure {
             throw Abort(.conflict, reason: "That Apple account is already in use.")
         }
+        await AdminSignupPush.notify(req, user: user)
         return TokenResponse(token: try await req.issueLoginToken(for: user))
     }
 

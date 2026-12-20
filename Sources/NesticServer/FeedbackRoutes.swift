@@ -60,6 +60,7 @@ struct AdminUserResponse: Content {
 }
 
 struct AdminDashboardResponse: Content {
+    let proReport: ProReport
     let totalUsers: Int
     let verifiedUsers: Int
     let totalNests: Int
@@ -216,7 +217,7 @@ func feedbackRoutes(_ app: Application) throws {
         for thread in feedback.sorted(by: { $0.lastActivityAt > $1.lastActivityAt }).prefix(10) {
             recentFeedback.append(try await feedbackResponse(thread, on: req.db, includeMessages: false))
         }
-        return AdminDashboardResponse(totalUsers: users.count,
+        return AdminDashboardResponse(proReport: try await ProReport.read(req.db), totalUsers: users.count,
                                       verifiedUsers: users.filter(\.emailVerified).count,
                                       totalNests: nests.count, totalEvents: events.count,
                                       activeUsersLast30Days: activeUsers.count,

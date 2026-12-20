@@ -2291,7 +2291,10 @@ func routes(_ app: Application) throws {
         let trimmedGroupName = input.groupName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         action.groupName = trimmedGroupName.isEmpty ? nil : trimmedGroupName
         if let description = input.description { action.description = description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : description }
-        try await action.save(on: req.db)
+        do { try await action.save(on: req.db) }
+        catch let error as any DatabaseError where error.isConstraintFailure {
+            throw Abort(.conflict, reason: "A tracker with this name already exists in the nest.")
+        }
 
         let response = TrackableActionResponse(id: try action.requireID(), nestId: nestID, name: action.name,
                                                valueType: action.valueType, unit: action.unit,

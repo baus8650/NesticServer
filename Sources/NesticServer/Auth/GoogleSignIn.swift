@@ -84,10 +84,10 @@ func googleAuthRoutes(_ app: Application) {
         try await req.enforceAuthRateLimit(operation: "google")
         let input = try req.content.decode(GoogleSignInRequest.self)
         let identity = try await verifiedGoogleIdentity(req, input)
-        let user = try await req.db.transaction { db -> User in
+        let (user, created) = try await req.db.transaction { db -> (User, Bool) in
             if let existing = try await User.query(on: db).filter(\.$googleSubject == identity.subject.value).first() {
                 try await consumeGoogleNonce(input.nonce, on: db)
-                return existing
+                return (existing, false)
             }
             try NesticTerms.requireAcceptance(input.acceptedTermsVersion)
             guard let rawEmail = identity.email, let email = try? InputValidation.email(rawEmail) else { throw Abort(.badRequest, reason: "Google did not provide a verified email address.") }
@@ -99,8 +99,9 @@ func googleAuthRoutes(_ app: Application) {
             user.googleSubject = identity.subject.value; user.termsVersion = input.acceptedTermsVersion; user.termsAcceptedAt = Date()
             do { try await user.save(on: db) }
             catch let error as any DatabaseError where error.isConstraintFailure { throw Abort(.conflict, reason: "That Google account or email is already in use. Sign in again.") }
-            return user
+            return (user, true)
         }
+        if created { await AdminSignupPush.notify(req, user: user) }
         return TokenResponse(token: try await req.issueLoginToken(for: user))
     }
     let protected = app.grouped(NesticSessionAuthenticator(), SessionToken.guardMiddleware())

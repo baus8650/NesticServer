@@ -229,3 +229,15 @@ the server cannot safely upgrade an expired credential.
 
 Run the persistence/revocation regression tests against an isolated local test
 database with `RUN_DATABASE_TESTS=true swift test --filter DeviceSession`.
+
+## Nestic Pro reporting and admin signup push
+
+Deploy the API and run the Fluent migration before releasing the updated iOS app. Use the existing AUTO_MIGRATE setting or run `NesticServer migrate --yes`. Keep `Resources/AppleRootCA-G3.cer` in the API working directory. The Dockerfile stages this public certificate with the other resources.
+
+In App Store Connect, configure Nestic's production App Store Server Notifications V2 URL as `https://api.nestic-app.com/pro/apple/notifications`. Use Apple's test notification to verify connectivity. The app also posts signed production StoreKit history on sign-in, purchase, and restore. Nestic verifies the signature, bundle, environment and product. The report counts original subscription IDs with non-refunded, positive-price purchases. Renewals share one ID. The active count uses the transaction expiry date. Transactions with a zero or missing price appear separately if active. Historical coverage depends on incoming signed transactions. This report does not change access to Pro.
+
+Enable Push Notifications for `com.bausch.Nestic-iOS` and refresh provisioning profiles. Configure `APNS_TEAM_ID`, `APNS_KEY_ID` and `APNS_PRIVATE_KEY` (the Apple .p8 contents) in the API secret store. Never commit the signing key. Debug builds register with sandbox APNs. Release builds, including TestFlight, use production APNs.
+
+Each verified administrator opts in on their iPhone under **Admin dashboard → New account alerts**. Registration requires a valid signed-in session and is refreshed when the admin signs in. The API checks admin status again on delivery. Email registration triggers a push after the verification email is accepted, even if the user has not verified yet. Apple and Google trigger on account creation. Existing-account sign-ins and links do not trigger a signup alert. Delivery is best effort. If the device is offline the alert may be missed. Recent accounts remain available in the dashboard.
+
+Signup activity is saved per administrator even when push is off. Open Admin dashboard → Signup activity to see recent signups and mark them read. Account deletion removes the corresponding activity. Push payloads contain no account details.

@@ -106,6 +106,8 @@ public func configure(_ app: Application) async throws {
     app.migrations.add(AddTrackerSharing())
     app.migrations.add(AddReminderDelivery())
     app.migrations.add(ArchiveTrackers())
+    app.migrations.add(CreateAdminServices())
+    app.migrations.add(CreateSignupActivity())
     app.lifecycle.use(PhotoDeletionLifecycle())
     app.lifecycle.use(UsageRetentionLifecycle())
     // Real deployments and clean local accounts should never receive sample family data.
@@ -120,6 +122,7 @@ public func configure(_ app: Application) async throws {
     _ = app.realtimeHub
     try routes(app)
     try feedbackRoutes(app)
+    adminServiceRoutes(app)
     try analyticsRoutes(app)
 }
 
