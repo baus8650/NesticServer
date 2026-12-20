@@ -20,10 +20,12 @@ COPY ./Package.* ./
 RUN swift package resolve \
         $([ -f ./Package.resolved ] && echo "--force-resolved-versions" || true)
 
-# Copy entire repo into container
-COPY . .
+# Cache verified offline indexes separately from application source changes.
+COPY scripts/build_country_database.py scripts/build_city_database.py ./scripts/
+RUN python3 scripts/build_country_database.py
+RUN python3 scripts/build_city_database.py
 
-RUN python3 scripts/build_country_database.py && python3 scripts/build_city_database.py
+COPY . .
 
 RUN mkdir /staging
 

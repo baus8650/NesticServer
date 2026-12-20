@@ -4,3 +4,6 @@
 .env
 .env.*
 !.env.example
+Resources/geoip-*.bin
+Resources/geoip-locations.json
+Resources/GEOIP-LICENSE.txt

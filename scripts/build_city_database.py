@@ -2,9 +2,10 @@
 CC BY 4.0: https://db-ip.com/db/lite.php
 """
 import csv,gzip,io,ipaddress,pathlib,hashlib,sys,subprocess,json
-SOURCE='https://download.db-ip.com/free/dbip-city-lite-2026-10.csv.gz'
-raw=pathlib.Path(sys.argv[1]).read_bytes() if len(sys.argv)>1 else subprocess.check_output(['curl','--fail','--location','--silent','--show-error',SOURCE])
-assert hashlib.sha256(raw).hexdigest()=='d0a4d9446c1e5b826b95f99ed3b3ce151b9844df0044fe223a636cde26c75f2a','City database checksum mismatch'
+SOURCE='https://download.db-ip.com/free/dbip-city-lite-2026-12.csv.gz'
+raw=pathlib.Path(sys.argv[1]).read_bytes() if len(sys.argv)>1 else subprocess.check_output(['curl','--retry','3','--fail','--location','--silent','--show-error',SOURCE])
+if hashlib.sha256(raw).hexdigest() != '2abbd3e236894e0ac2e4c618da9a9eb107409a9a672dc6cdb23537bb08882584':
+ raise ValueError('City database checksum mismatch')
 root=pathlib.Path(__file__).resolve().parents[1]/'Resources';root.mkdir(exist_ok=True)
 locations=[{'country':None,'region':None,'city':None}];ids={};next_start={4:0,6:0}
 files={v:(root/f'geoip-city-v{v}.bin').open('wb') for v in [4,6]}
@@ -24,5 +25,5 @@ try:
 finally:
  for f in files.values():f.close()
 (root/'geoip-locations.json').write_text(json.dumps(locations,ensure_ascii=False,separators=(',',':')))
-(root/'GEOIP-LICENSE.txt').write_text('IP Geolocation by DB-IP: https://db-ip.com\nDB-IP Country Lite and City Lite, October 2026. CC BY 4.0: https://creativecommons.org/licenses/by/4.0/\nConverted to name-only binary indexes by Nestic. Latitude and longitude discarded. Reduced-accuracy IP estimates; VPNs and relays can differ from actual location.\n')
+(root/'GEOIP-LICENSE.txt').write_text('IP Geolocation by DB-IP: https://db-ip.com\nDB-IP Country Lite and City Lite, December 2026. CC BY 4.0: https://creativecommons.org/licenses/by/4.0/\nConverted to name-only binary indexes by Nestic. Latitude and longitude discarded. Reduced-accuracy IP estimates; VPNs and relays can differ from actual location.\n')
 print('Built offline city-name indexes:',len(locations),'locations; coordinates discarded.')
